@@ -206,6 +206,11 @@ _reg("ts_cov", 2, True, op_ts_cov)
 
 DEFAULT_WINDOWS: Tuple[int, ...] = (3, 5, 10, 20, 40)
 
+# Bucketized constants shared with sequence-learner vocab (0.25 step, [-2, 2]).
+BUCKET_CONSTS: Tuple[float, ...] = tuple(
+    round(x, 2) for x in np.arange(-2.0, 2.01, 0.25)
+)
+
 UNARY_OPS = [o for o in OP_REGISTRY.values() if o.arity == 1 and not o.windowed]
 BINARY_OPS = [o for o in OP_REGISTRY.values() if o.arity == 2 and not o.windowed]
 ROLL1_OPS = [o for o in OP_REGISTRY.values() if o.arity == 1 and o.windowed]

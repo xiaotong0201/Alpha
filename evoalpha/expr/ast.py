@@ -19,8 +19,8 @@ from typing import Iterator, List, Optional, Sequence, Tuple
 
 import numpy as np
 
-from .ops import (ALL_OPS, BINARY_OPS, DEFAULT_WINDOWS, OP_REGISTRY,
-                  ROLL1_OPS, ROLL2_OPS, UNARY_OPS, Op)
+from .ops import (ALL_OPS, BINARY_OPS, BUCKET_CONSTS, DEFAULT_WINDOWS,
+                  OP_REGISTRY, ROLL1_OPS, ROLL2_OPS, UNARY_OPS, Op)
 
 Path = Tuple[int, ...]  # sequence of child indices from the root
 
@@ -227,7 +227,7 @@ def random_expr(depth: int,
     """Uniform-ish random tree of exactly the requested depth (leaves at 0)."""
     if depth == 0:
         if rng.random() < p_const:
-            return Const(round(rng.uniform(-2, 2), 2))
+            return Const(rng.choice(BUCKET_CONSTS))
         i = rng.randrange(n_features)
         return Feature(i, feature_names[i] if feature_names else str(i))
 
