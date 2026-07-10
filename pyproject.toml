@@ -1,0 +1,14 @@
+[project]
+name = "evoalpha"
+version = "0.1.0"
+description = "Learner-agnostic Evolutionary-RL harness for formulaic alpha mining"
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.24", "pandas>=2.0"]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+rl = ["torch>=2.0"]
+data = ["pandas", "pyqlib"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
