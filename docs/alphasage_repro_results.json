@@ -1,0 +1,193 @@
+{
+  "status": "fail",
+  "gate_verdict": "FAIL - E1 PDM rerun (2026-07-11) test IC=0.0254 SR=0.2534 outside +/-20% vs paper; regressed vs non-PDM E1 (IC=0.0498 SR=0.8466)",
+  "blockers": [],
+  "data": {
+    "cn_data_calendar": {
+      "path": "data/qlib_data/cn_data_rolling",
+      "start": "1990-12-19",
+      "end": "2026-07-10",
+      "n_days": 8679
+    },
+    "paper_test_window": "2022-01-01..2024-12-31",
+    "available_vs_required": "Have data through 2026-07-10; need through 2024-12-31"
+  },
+  "protocol": {
+    "stage1_train": {
+      "script": "vendor/AlphaSAGE/train_gfn.py",
+      "seed": 0,
+      "instrument": "csi300",
+      "pool_capacity": 50,
+      "n_episodes": 10000,
+      "encoder_type": "gnn",
+      "train_data": "2010-01-01 .. 2016-12-31",
+      "monitor_test": "2018-01-01 .. 2020-12-31",
+      "qlib_path": "cn_data_rolling (NOT cn_data v1)"
+    },
+    "stage2_eval": {
+      "script": "vendor/AlphaSAGE/run_adaptive_combination.py",
+      "train_end_year": 2020,
+      "valid": "2021",
+      "test": "2022-2024",
+      "label_days": 20,
+      "threshold_ric": 0.015,
+      "threshold_ricir": 0.15,
+      "n_factors": 20,
+      "window": "inf"
+    },
+    "tolerance": "+/-20% on IC and ret_sharpe"
+  },
+  "paper_targets": {
+    "ic": 0.079,
+    "icir": 0.496,
+    "ric": 0.094,
+    "ricir": 0.583,
+    "ret_sharpe": 1.71,
+    "annual_return": 0.0762,
+    "mdd": -0.173
+  },
+  "partial_metrics": {
+    "split_note": "train<=2016, valid=2017, test=2018-2020-09 (shifted; NOT paper test)",
+    "test_period": "2018-01-02..2020-09-25",
+    "test_days": 667,
+    "n_stocks": 655,
+    "baselines": {
+      "neg_mom5": {
+        "ic": -5.234395171397542e-05,
+        "icir": -0.00037408716558911447,
+        "ric": 0.017881832342535896,
+        "ricir": 0.12410743891860407,
+        "ret_sharpe": 1.7745729837957491
+      },
+      "neg_mom20": {
+        "ic": 0.01277853989433217,
+        "icir": 0.0902351301367605,
+        "ric": 0.040444722984724346,
+        "ricir": 0.2656112213300082,
+        "ret_sharpe": 2.63558621006977
+      },
+      "low_vol20": {
+        "ic": -0.007457602894422541,
+        "icir": -0.045009388629244994,
+        "ric": 0.018624910131009465,
+        "ricir": 0.10478301476869636,
+        "ret_sharpe": 0.48110387735126975
+      }
+    },
+    "disclaimer": "E1 full GFN train + adaptive combination completed on evoalpha-gpu with cn_data_rolling."
+  },
+  "stockdata_smoke": {
+    "ok": true,
+    "n_days": 1700,
+    "n_stocks": 286
+  },
+  "timestamp": "2026-07-11T19:36:00+08:00",
+  "e1_remote": {
+    "host": "evoalpha-gpu",
+    "stage1": {
+      "status": "complete",
+      "n_episodes": 10000,
+      "last_episode_logged": 9999,
+      "train_pid": 224390,
+      "train_pid_note": "dead after natural completion (not hung)",
+      "log": "~/evoalpha/runs/e1_train_gfn.log",
+      "log_mtime": "2026-07-11T09:48:08+08:00",
+      "pool_file": "~/evoalpha/vendor/AlphaSAGE/data/gfn_logs/pool_50/gfn_gnn_csi300_50_0-0.01-1.0-1.0-1.0-0.3-linear-0.0/pool_9999.json",
+      "best_single_ic_train_monitor": 0.038
+    },
+    "stage2": {
+      "status": "complete",
+      "log": "~/evoalpha/runs/e1_stage2.log",
+      "expressions_file": "pool_9999.json",
+      "train_end_year": 2020,
+      "n_factors": 20,
+      "label_days": 20
+    }
+  },
+  "e1_metrics": {
+    "validation": {
+      "ic": -0.0281,
+      "icir": -0.2435,
+      "ric": -0.0312,
+      "ricir": -0.2957,
+      "ret_sharpe": -1.8185,
+      "ret_mdd": 0.0941
+    },
+    "test": {
+      "ic": 0.0498,
+      "icir": 0.328,
+      "ric": 0.0587,
+      "ricir": 0.4007,
+      "ret_sharpe": 0.8466,
+      "ret_mdd": 0.1794,
+      "period_note": "paper protocol: valid=2021, test=2022-2024"
+    }
+  },
+  "pdm_run": {
+    "status": "complete",
+    "verdict": "FAIL",
+    "date": "2026-07-11",
+    "host": "evoalpha-gpu",
+    "env": {
+      "method": "pdm install per vendor/AlphaSAGE/pyproject.toml",
+      "python": "3.11",
+      "torch": "2.4.0+cu121",
+      "note": "Matched vendor lockfile; eliminated torch 2.5.1 / Python 3.12 drift from first E1 run"
+    },
+    "stage1": {
+      "status": "complete",
+      "script": "vendor/AlphaSAGE/train_gfn.py",
+      "n_episodes": 10000,
+      "seed": 0,
+      "last_episode_logged": 9999,
+      "log": "~/evoalpha/runs/e1_train_gfn_pdm.log",
+      "log_mtime": "2026-07-11T12:12+08:00",
+      "best_single_ic_train_monitor": 0.0414
+    },
+    "stage2": {
+      "status": "complete",
+      "script": "vendor/AlphaSAGE/run_adaptive_combination.py",
+      "log": "~/evoalpha/runs/e1_stage2_pdm.log",
+      "log_mtime": "2026-07-11T12:14+08:00",
+      "train_end_year": 2020,
+      "n_factors": 20,
+      "label_days": 20
+    },
+    "metrics": {
+      "validation": {
+        "ic": -0.0206,
+        "icir": -0.1344,
+        "ric": -0.0238,
+        "ricir": -0.1479,
+        "ret_sharpe": -1.5972,
+        "ret_mdd": 0.0976
+      },
+      "test": {
+        "ic": 0.0254,
+        "icir": 0.1534,
+        "ric": 0.0331,
+        "ricir": 0.2058,
+        "ret_sharpe": 0.2534,
+        "ret_mdd": 0.1902,
+        "period_note": "paper protocol: valid=2021, test=2022-2024"
+      }
+    },
+    "gate_vs_paper": {
+      "ic_pass": false,
+      "sr_pass": false,
+      "ic_band": [0.0632, 0.0948],
+      "sr_band": [1.368, 2.052],
+      "ic_vs_paper_pct": -67.8,
+      "sr_vs_paper_pct": -85.2
+    },
+    "vs_non_pdm_e1": {
+      "non_pdm_test_ic": 0.0498,
+      "non_pdm_test_ric": 0.0587,
+      "non_pdm_test_sr": 0.8466,
+      "ic_delta": -0.0244,
+      "ric_delta": -0.0256,
+      "sr_delta": -0.5932,
+      "note": "PDM regressed on IC, RIC, and SR vs non-PDM E1; dependency match did not recover paper numbers"
+    }
+  }
+}

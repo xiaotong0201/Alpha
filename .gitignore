@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.venv*/
+.pytest_cache/
+.mypy_cache/
+
+# OS / editor
+.DS_Store
+.Rhistory
+
+# Local data (sync cn_data_rolling separately; never commit raw qlib dumps)
+data/qlib_data/
+data/baostock_tmp/
+data/baostock_*.log
+data_cache/
+
+# Experiment outputs & GPU pull artifacts
+runs/e1_remote/
+runs/*.csv
+
+# Vendored third-party (sync via scripts; large)
+vendor/
+
+# Secrets
+.env
+.env.*
+*.pem
+.codex/
