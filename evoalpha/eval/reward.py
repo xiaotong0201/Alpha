@@ -10,6 +10,7 @@ Reward = IC_train + lam1(t) * Novelty(vs elite archive) + lam2(t) * Stability
 """
 from __future__ import annotations
 
+import hashlib
 from collections import OrderedDict
 from dataclasses import dataclass, field
 from typing import Dict, Optional, Tuple
@@ -18,6 +19,15 @@ import numpy as np
 
 from ..expr.ast import Expr
 from . import metrics as M
+
+
+def panel_fingerprint(arr: np.ndarray) -> str:
+    """Stable identity hash for panel arrays (leakage tripwires)."""
+    h = hashlib.sha256()
+    h.update(str(arr.shape).encode())
+    h.update(str(arr.dtype).encode())
+    h.update(np.ascontiguousarray(arr).tobytes())
+    return h.hexdigest()
 
 
 @dataclass
@@ -38,6 +48,8 @@ class Evaluator:
                  seed: int = 0):
         assert X.ndim == 3 and y.shape == X.shape[:2]
         self.X, self.y = X, y
+        self._x_fingerprint = panel_fingerprint(X)
+        self._y_fingerprint = panel_fingerprint(y)
         self._cache: "OrderedDict[str, EvalResult]" = OrderedDict()
         self._cache_size = cache_size
         rng = np.random.default_rng(seed)
@@ -47,7 +59,14 @@ class Evaluator:
         self.n_evals = 0            # unique-expression evaluation budget meter
         self.n_calls = 0
 
+    def _assert_panel_integrity(self) -> None:
+        if panel_fingerprint(self.y) != self._y_fingerprint:
+            raise RuntimeError("y tampered")
+        if panel_fingerprint(self.X) != self._x_fingerprint:
+            raise RuntimeError("X tampered")
+
     def evaluate(self, expr: Expr) -> EvalResult:
+        self._assert_panel_integrity()
         key = expr.key()
         self.n_calls += 1
         if key in self._cache:

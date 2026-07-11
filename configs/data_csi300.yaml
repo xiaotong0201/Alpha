@@ -1,0 +1,32 @@
+# CSI300 daily panel loader (Agent A)
+market: csi300
+provider_uri: data/qlib_data/cn_data_rolling
+region: cn
+
+# Calendar coverage.  cn_data_rolling (baostock-built) extends through 2026-07-10;
+# end clipped to AlphaSAGE paper test window.
+start: "2008-01-01"
+end: "2024-12-31"
+
+# Forward-return target horizon (days).  Additional horizons available via
+# load_horizon_panels(); listed here for experiment matrix reference.
+horizon: 1
+horizons: [1, 5, 10, 20]
+
+# Split boundaries - three separate panels, never concatenated.
+# AlphaSAGE paper splits (run_adaptive_combination --train_end_year 2020):
+#   train <= 2020-12-31, valid = 2021, test = 2022-01-01 .. 2024-12-31
+train_end: "2020-12-31"
+valid_end: "2021-12-31"
+# test: all dates > valid_end (2022-2024 paper window)
+
+# On-disk cache (per horizon tag)
+cache_dir: data_cache/csi300
+
+feature_names:
+  - open
+  - high
+  - low
+  - close
+  - volume
+  - vwap
