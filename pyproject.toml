@@ -12,3 +12,7 @@ data = ["pandas", "pyqlib"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]
+markers = [
+    "slow: long-running learner efficiency experiments; run with --runslow",
+]

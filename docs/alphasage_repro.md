@@ -1,7 +1,7 @@
 # AlphaSAGE Reproduction Report (E1 Gate)
 
 **Branch:** `guard`  
-**Date:** 2026-07-11 (updated after PDM rerun)  
+**Date:** 2026-07-11 (updated after paper-aligned rerun)  
 **Vendor:** `vendor/AlphaSAGE` (BerkinChen/AlphaSAGE)  
 **Automated probe:** `scripts/alphasage_repro.py` -> `docs/alphasage_repro_results.json`
 
@@ -11,12 +11,12 @@
 
 | Item | Result |
 |------|--------|
-| **Gate verdict** | **FAIL** — PDM-matched rerun regressed vs non-PDM E1; both outside ±20% vs paper |
-| **Paper IC (0.079)** | Non-PDM E1: **0.0498**; PDM rerun: **0.0254** (both FAIL; tolerance 0.063–0.095) |
-| **Paper SR (1.71)** | Non-PDM E1: **0.8466**; PDM rerun: **0.2534** (both FAIL; tolerance 1.37–2.05) |
-| **Root cause (E1)** | Weak Stage 1 alpha pool; dependency match did not recover paper numbers |
+| **Gate verdict** | **FAIL** — paper-aligned rerun improves SR into tolerance, but IC remains below ±20% paper tolerance |
+| **Paper IC (0.079)** | Paper-aligned 5-seed mean: **0.0484/0.0487** for n_factors 20/50; best seed: **0.0610** (tolerance 0.063–0.095) |
+| **Paper SR (1.71)** | Paper-aligned 5-seed mean: **1.377/1.407** for n_factors 20/50; both inside tolerance 1.37–2.05 |
+| **Root cause (E1)** | Paper-source split mismatch fixed, but Stage 1 alpha pools still do not reach paper IC |
 
-E1 ran on `evoalpha-gpu` (2026-07-11): Stage 1 `train_gfn.py` 10k episodes seed 0 → `pool_9999.json`; Stage 2 `run_adaptive_combination.py --train_end_year 2020`. Data path `cn_data_rolling` (542/542 stocks). Protocol args match README; metrics still miss paper targets. A **PDM-matched rerun** (Python 3.11, torch 2.4.0 per vendor lockfile) completed the same day and **regressed** on test IC/RIC/SR vs the first non-PDM run. See **E1 PDM rerun** and **Recalibration options** below.
+E1 ran on `evoalpha-gpu` (2026-07-11). Initial seed-0 runs followed vendor defaults/README and failed. A later audit found a paper/source split mismatch: AlphaSAGE Section 4.1 defines the Chinese-market TRAIN split as 2010-01-01..2020-12-31, while vendor `train_gfn.py` hard-codes Stage 1 mining to 2010-01-01..2016-12-31 and uses 2018-01-01..2020-12-31 only as a monitor window. We reran a paper-aligned protocol: Stage 1 train=2010-2020, monitor=2021, 20k episodes, seeds `{0,1,2,3,4}`, Stage 2 `n_factors={20,50}`. This fixed the date mismatch and improved portfolio SR, but IC still missed the paper tolerance. See **Paper-aligned rerun results** below.
 
 ---
 
@@ -263,6 +263,7 @@ PYTHONPATH=. .venv/bin/pytest tests/test_qlib_adapter.py::test_load_real_csi300_
 | Stage 2 log | `~/evoalpha/runs/e1_stage2.log` |
 | Pool | `vendor/AlphaSAGE/data/gfn_logs/pool_50/gfn_gnn_csi300_50_0-0.01-1.0-1.0-1.0-0.3-linear-0.0/pool_9999.json` |
 | Stage 1 args (from log) | `seed=0, pool_capacity=50, n_episodes=10000, encoder_type=gnn, mask_dropout_prob=1.0, ssl_weight=1.0, nov_weight=0.3, update_freq=64, log_freq=500` |
+| Stage 1 date note | Vendor source hard-coded train=2010-2016 and monitor=2018-2020; paper Section 4.1 says Chinese train=2010-2020, valid=2021, test=2022-2024 |
 | Best single IC (train 2010–2016) | **0.0380** at episode 9999 (plateaued at 0.0331 for ep 499–9499) |
 | Max per-factor test_ic (monitor 2018–2020) | **0.0438** |
 | Test IC / SR (2022–2024) | **0.0498 / 0.8466** |
@@ -292,7 +293,7 @@ Priority-2 action from Deviation analysis: match vendor PDM stack (Python 3.11, 
 | Test RIC | 0.0587 | 0.0331 | −0.0256 |
 | Test SR | 0.8466 | 0.2534 | −0.5932 |
 
-**Interpretation:** Dependency drift (torch 2.5.1 / Python 3.12) was **not** the primary cause of the E1 gap. The weak Stage 1 pool hypothesis remains most plausible; PDM numerics may have found a worse local optimum. Paper IC 0.079 / SR 1.71 remain unreproduced on our `cn_data_rolling` build.
+**Interpretation:** Dependency drift (torch 2.5.1 / Python 3.12) was **not** the primary cause of the E1 gap. The weak Stage 1 pool hypothesis remains most plausible, but paper/source split mismatch is now a higher-priority suspect than previously recorded. Paper IC 0.079 / SR 1.71 remain unreproduced on our `cn_data_rolling` build.
 
 Machine-readable record: `docs/alphasage_repro_results.json` → `pdm_run`.
 
@@ -322,15 +323,15 @@ Systematic comparison of E1 remote run vs AlphaSAGE paper protocol (README + `tr
 
 | Dimension | Paper / README | E1 actual | Match? | Likely impact |
 |-----------|----------------|-----------|--------|---------------|
-| **Stage 1 episodes** | 10,000 | 10,000 | Yes | — |
+| **Stage 1 episodes** | Table 4: 10,000 / 20,000 | 10,000 | Partial | Medium |
 | **Pool capacity** | 50 | 50 | Yes | — |
 | **Encoder** | `gnn` (RGCN) | `gnn` | Yes | — |
 | **SSL / Novelty weights** | 1.0 / 0.3, linear decay → 0 | Same | Yes | — |
 | **mask_dropout_prob** | 1.0 | 1.0 | Yes | — |
 | **entropy_coef / temperature** | 0.01 / 1.0 | Same | Yes | — |
 | **update_freq / log_freq** | 64 / 500 | Same | Yes | — |
-| **Train panel (Stage 1)** | 2010-01-01 .. 2016-12-31 | Same (hard-coded) | Yes | — |
-| **Monitor test (Stage 1 log)** | 2018-01-01 .. 2020-12-31 | Same | Yes | — |
+| **Train panel (Stage 1)** | Paper Chinese TRAIN: 2010-01-01 .. 2020-12-31 | Vendor hard-code: 2010-01-01 .. 2016-12-31 | **No** | **High** |
+| **Monitor panel (Stage 1 log)** | Paper VALID: 2021-01-01 .. 2021-12-31 | Vendor hard-code: 2018-01-01 .. 2020-12-31 | **No** | Medium |
 | **Target / label_days** | `Ref(close,-20)/close-1` | 20 days | Yes | — |
 | **Stage 2 train_end_year** | 2020 | 2020 | Yes | — |
 | **Stage 2 splits** | valid=2021, test=2022–2024 | Same | Yes | — |
@@ -358,18 +359,139 @@ Systematic comparison of E1 remote run vs AlphaSAGE paper protocol (README + `tr
 
 5. **Stage 2 hyperparameter mismatch (least plausible).** `n_factors=20` matches README; `eval.sh` uses 50 but that is an internal eval script, not README. Combination logic otherwise matches. Stage 2 is not the bottleneck given upstream pool weakness.
 
+### Paper-aligned rerun results
+
+Completed on `evoalpha-gpu` at 2026-07-11 23:25 +08:00. Machine-readable output: `docs/alphasage_repro_paper_results.json`.
+
+| n_factors | n_seeds | Test IC mean±std | Best IC | Test RIC mean±std | Test SR mean±std | Best SR | Verdict |
+|-----------|---------|------------------|---------|-------------------|------------------|---------|---------|
+| 20 | 5 | **0.0484 ± 0.0097** | 0.0609 | 0.0622 ± 0.0158 | **1.3773 ± 0.4856** | 1.9264 | **FAIL IC**, SR pass |
+| 50 | 5 | **0.0487 ± 0.0102** | 0.0610 | 0.0635 ± 0.0156 | **1.4073 ± 0.4966** | 1.9318 | **FAIL IC**, SR pass |
+
+Tolerance band for Table 1 CSI300: IC 0.0632..0.0948, SR 1.368..2.052. The best paper-aligned IC (0.0610) is close but still below tolerance; therefore E1 remains **FAIL**.
+
+Per-seed Stage 2 metrics:
+
+| Seed | n_factors | Valid IC | Valid SR | Test IC | Test ICIR | Test RIC | Test RICIR | Test SR | Test MDD |
+|------|-----------|----------|----------|---------|-----------|----------|------------|---------|----------|
+| 0 | 20 | -0.0342 | -1.1178 | 0.0480 | 0.3173 | 0.0597 | 0.3745 | 1.2856 | 0.1579 |
+| 0 | 50 | -0.0323 | -1.0500 | 0.0480 | 0.3173 | 0.0597 | 0.3745 | 1.2856 | 0.1579 |
+| 1 | 20 | -0.0087 | -0.0350 | 0.0388 | 0.2604 | 0.0531 | 0.3261 | 0.8404 | 0.1741 |
+| 1 | 50 | -0.0065 | 0.0726 | 0.0383 | 0.2465 | 0.0565 | 0.3452 | 0.8867 | 0.1726 |
+| 2 | 20 | -0.0294 | -1.4342 | 0.0609 | 0.4101 | 0.0830 | 0.5270 | 1.9264 | 0.1322 |
+| 2 | 50 | -0.0130 | 0.2397 | 0.0610 | 0.4103 | 0.0830 | 0.5271 | 1.9318 | 0.1321 |
+| 3 | 20 | -0.0089 | -0.6603 | 0.0550 | 0.3873 | 0.0723 | 0.4701 | 1.8305 | 0.1509 |
+| 3 | 50 | -0.0091 | -1.3696 | 0.0569 | 0.3834 | 0.0748 | 0.4581 | 1.9236 | 0.1483 |
+| 4 | 20 | -0.0234 | -2.7405 | 0.0391 | 0.2583 | 0.0427 | 0.2535 | 1.0036 | 0.1676 |
+| 4 | 50 | -0.0198 | -2.2399 | 0.0394 | 0.2587 | 0.0435 | 0.2582 | 1.0087 | 0.1677 |
+
+### Paper-aligned rerun protocol
+
+After rereading AlphaSAGE Section 4.1 and Appendix D.2/E.7, the strictest paper-aligned rerun should use:
+
+| Dimension | Paper text | Previous E1 | Paper-aligned rerun |
+|-----------|------------|-------------|---------------------|
+| Chinese splits | train=2010-2020, valid=2021, test=2022-2024 | Stage 1 source hard-code train=2010-2016, monitor=2018-2020; Stage 2 train_end_year=2020 | Patch remote Stage 1 to train=2010-2020, monitor=2021 |
+| Episodes | Table 4: 10000/20000 | 10000 | 20000 default, configurable |
+| Seeds | Appendix E.7: 5 different random seeds | seed 0 only | seeds `{0,1,2,3,4}` |
+| Stage 2 factors | README uses 20; source default is 10; prior note mentioned 50 ablation | 20 | run both 20 and 50 |
+| Runtime stack | vendor PDM / Python 3.11 / torch 2.4.0 | non-PDM and PDM seed0 | PDM or `.venv-pdm` fallback |
+
+Launcher:
+
+```bash
+cd evoalpha
+./scripts/run_e1_paper_remote.sh
+```
+
+Useful shorter checks:
+
+```bash
+# One strict paper-date smoke seed, 10k episodes, README n_factors only.
+SEEDS=0 EPISODES=10000 N_FACTORS_LIST=20 ./scripts/run_e1_paper_remote.sh
+
+# Re-evaluate existing 20k pools without retraining.
+RUN_STAGE1=0 SEEDS="0 1 2 3 4" EPISODES=20000 ./scripts/run_e1_paper_remote.sh
+```
+
 ### Recommended reruns (minimal changes first)
 
 | Priority | Action | Cost | Rationale |
 |----------|--------|------|-----------|
 | **1** | **Stage 2 ablation on existing pool:** rerun with `--n_factors 50` (per `eval.sh`) | ~15 min GPU | Cheapest check; no retrain |
 | **2** | ~~**Match vendor PDM stack**~~ | ~~2 h GPU~~ | **DONE 2026-07-11 — regressed vs non-PDM** |
-| **3** | **Multi-seed screen:** Stage 1 seeds `{0,1,2,3}` × 2k episodes; pick best monitor IC; full 10k on winner | ~4–8 h GPU | E4 hygiene + find lucky seed |
-| **4** | **Extended training:** 20k episodes, seed 0, matched deps | ~4 h GPU | Pool plateau suggests under-training or local optimum |
-| **5** | **Fix LR scheduler order** in `train_gfn.py` (swap `optimizer.step` / `weight_scheduler.step`) + rerun 10k | ~2 h GPU | Addresses logged PyTorch warning |
-| **6** | **Patch `run_e1_remote.sh`** to sed-replace QLIB_PATH in both `train_gfn.py` and `run_adaptive_combination.py` | Ops | Prevent Stage 2 false-start |
+| **3** | **Paper-aligned Stage 1 split:** train 2010-2020, monitor 2021 | GPU | Fixes the largest paper/source mismatch found so far |
+| **4** | **Multi-seed paper rerun:** seeds `{0,1,2,3,4}` at 20k episodes | GPU | Matches Appendix E.7 and Table 4 more closely |
+| **5** | **Fix LR scheduler order** in `train_gfn.py` (ablation only) + rerun 10k | ~2 h GPU | Addresses logged PyTorch warning but deviates from vendor source |
+| **6** | ~~**Patch `run_e1_remote.sh`** to sed-replace QLIB_PATH in both `train_gfn.py` and `run_adaptive_combination.py`~~ | Ops | **DONE locally**; prevents Stage 2 false-start |
 
 Do **not** treat EvoAlpha GFlowNet comparisons as decision-grade against **paper** numbers until a rerun clears the ±20% gate or baseline is explicitly recalibrated (see below).
+
+---
+
+## Paper deviation audit (round 2)
+
+Deep audit against AlphaSAGE paper (Section 4.1, Appendix C–D, Table 1/3/4) and vendor `README` / `eval.sh`, cross-checked with remote `evoalpha-gpu` logs and a live `StockData` probe (2026-07-12).
+
+### Ranked deviations (likely IC impact)
+
+| Rank | Deviation | Paper / README | Our E1 (paper-aligned 20k run) | IC impact | Fixable? |
+|------|-----------|----------------|----------------------------------|-----------|----------|
+| **1** | **Weak Stage 1 alpha pool** | Implied single-factor IC high enough to combine to IC≈0.079 | Best train `best_single_ic` 0.030–0.038 across seeds; monitor 2021 `test_ic` ≤0.04 per factor | **Critical** | Partially (more/better training; author's data) |
+| **2** | **`cn_data_rolling` universe vs author build** | Paper uses Yang et al. qlib CSI300 pipeline (undocumented N) | Remote probe: train 2010–2020 **N=515**, monitor/test **N=237**; qlib dump 542 symbols; EvoAlpha adapter N=690 is a different loader | **High** | Hard — needs author's adjustment/universe build |
+| **3** | **Vendor Stage 1 dates (pre-patch)** | Chinese train 2010–2020, valid 2021 | `train_gfn.py` hard-coded 2010–2016 train, 2018–2020 monitor | **High** | **Fixed** via remote patch (round 1) |
+| **4** | **Episode budget for CSI300** | Table 3: **10,000** for CSI300; 20,000 for CSI500/S&P500 | Round 1 rerun used **20,000** (wrong market default) | **Medium** | **Fixed** — script default now 10k |
+| **5** | **Stage 2 IC/RIC reporting** | Appendix C.1: report **\|E[ρ_d]\|** and **\|E[ρ^rank_d]\|** | `run_adaptive_combination.py` uses signed means; ablation on seed 2 pool: **no change** at IC=0.061 | Low (here) | **Patched** remotely for protocol alignment |
+| **6** | **Ensemble pred normalization** | Factors z-scored cross-sectionally; paper silent on ensemble | Ablation: `normalize_by_day(pred)` before metrics → IC unchanged 0.061 | None observed | N/A |
+| **7** | **Stage 2 `train_end_year=2020`** | Train 2010–2020, valid 2021, test 2022–2024 | `train_end_year=2020` → valid=2021 held out correctly | None (correct) | Do **not** set 2021 (would leak valid) |
+| **8** | **`n_factors` 20 vs 50** | README Stage 2: 20; `eval.sh`: 50 | Tested both; best IC 0.0610 (nf=50) vs 0.0609 (nf=20) | Negligible | Done |
+| **9** | **Long-short vs long-only SR** | Appendix C.1: CSI300 **long-only top 20%**; S&P500 long-short | `batch_ret` uses top-20% mean return only | None for CSI300 | Matches paper |
+| **10** | **IC metric type** | IC=Pearson, RIC=Spearman (Appendix C.1) | `batch_pearsonr` / `batch_spearmanr` in Stage 2 | None | Match |
+| **11** | **Transaction costs** | Paper SR uses r_f=0; no explicit TC in correlation stage | No TC in `batch_ret` / adaptive combo | Low | Not in vendor Stage 2 |
+| **12** | **Mask dropout / SSL-NOV anneal** | README: mask_dropout=1.0; ssl/nov 1.0/0.3 linear→0 | Vendor `WeightScheduler` linear decay over `n_episodes` | Low–medium | Matches intent |
+| **13** | **Ops / label / encoder** | Table 4 ops; label 20d; RGCN (`encoder_type gnn`) | `config.py` ops match Table 4; target `Ref(close,-20)/close-1` | None | Match |
+| **14** | **Multi-seed reporting** | Paper Table 1 single CSI300 row | 5-seed sweep; best IC 0.0610 seed 2 | Medium | Variance insufficient for full gap |
+| **15** | **PDM stack** | torch 2.4.0, Python 3.11 | PDM rerun regressed | Ruled out | Use `.venv-pdm` |
+
+### Checklist answers (user-requested)
+
+1. **Stage2 `train_end_year=2020` vs valid 2021** — Correct. `train_end_year=2020` ends combination training at 2020-12-31; 2021 is validation only. `train_end_year=2021` would leak valid into rolling fit.
+2. **`n_factors` 20 vs 50** — README=20 for GFN; `eval.sh`=50. Both tested; ΔIC <0.0002.
+3. **mask_dropout / entropy / ssl-nov anneal** — Match README; per-episode linear decay (paper Eq.13).
+4. **StockData panel** — Remote: train **515** stocks, monitor/test **237** (not 418/690).
+5. **baostock `cn_data_rolling` vs author** — 542 qlib instruments; active panel 237–515; likely primary residual gap.
+6. **Episodes** — Paper **10k for CSI300**; prior rerun used 20k. Round 2 default corrected.
+7. **Combination / SR** — Adaptive linear, `window=inf`, long-only top-20% — matches Appendix C.1.
+8. **IC vs RIC** — Pearson vs Spearman correct; `|mean|` ablation does not move IC=0.061.
+9. **`eval.sh` vs README** — nf=50 vs 20; neither closes gap.
+
+### Round 2 fixes applied (2026-07-12)
+
+| Fix | Where | Rationale |
+|-----|-------|-----------|
+| Default `EPISODES=10000` | `scripts/run_e1_paper_remote.sh` | Paper Table 3 CSI300 budget |
+| Stage 2 `\|IC\|/|RIC\|` patch | remote job patch | Appendix C.1 (ablation: no change) |
+| `STAGE2_TRAIN_END_YEAR` env | remote launcher | Explicit default 2020 |
+| StockData panel probe | remote job startup | Audit trail |
+| `scripts/collect_e1_paper_results.py` | post-run | Updates results JSON |
+
+### Round 2 rerun results (2026-07-12)
+
+Paper-correct **10k episodes** (Table 3 CSI300), seed **2** (best from round 1), Stage 2 `n_factors={20,50}`, with `|IC|/|RIC|` reporting patch.
+
+| Metric | Round 2 (10k, seed 2) | Round 1 best (20k, seed 2) | Paper | Tolerance | Verdict |
+|--------|----------------------|----------------------------|-------|-----------|---------|
+| Test IC | **0.0520** | 0.0610 | 0.079 | 0.063–0.095 | **FAIL** |
+| Test SR | **1.6945** | 1.9318 | 1.71 | 1.37–2.05 | **PASS** |
+| Stage1 best single IC | 0.0440 | 0.0331 | — | — | Slightly improved mining, ensemble IC regressed |
+
+**Honest gate verdict: FAIL.** IC is 34% below paper (0.052 vs 0.079) and below the ±20% floor (0.0632). SR remains in tolerance. Correcting episode count to paper 10k did **not** improve IC; it regressed vs the prior 20k best-seed run.
+
+```bash
+cd evoalpha
+rsync -av scripts/run_e1_paper_remote.sh scripts/collect_e1_paper_results.py evoalpha-gpu:~/evoalpha/scripts/
+SEEDS=2 EPISODES=10000 N_FACTORS_LIST="20 50" ./scripts/run_e1_paper_remote.sh
+```
 
 ---
 

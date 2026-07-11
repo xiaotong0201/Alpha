@@ -1,6 +1,6 @@
 {
   "status": "fail",
-  "gate_verdict": "FAIL - E1 PDM rerun (2026-07-11) test IC=0.0254 SR=0.2534 outside +/-20% vs paper; regressed vs non-PDM E1 (IC=0.0498 SR=0.8466)",
+  "gate_verdict": "FAIL (IC) — round2 paper-correct 10k seed2: IC 0.052 vs paper 0.079; SR 1.69 PASS",
   "blockers": [],
   "data": {
     "cn_data_calendar": {
@@ -175,8 +175,14 @@
     "gate_vs_paper": {
       "ic_pass": false,
       "sr_pass": false,
-      "ic_band": [0.0632, 0.0948],
-      "sr_band": [1.368, 2.052],
+      "ic_band": [
+        0.0632,
+        0.0948
+      ],
+      "sr_band": [
+        1.368,
+        2.052
+      ],
       "ic_vs_paper_pct": -67.8,
       "sr_vs_paper_pct": -85.2
     },
@@ -189,5 +195,125 @@
       "sr_delta": -0.5932,
       "note": "PDM regressed on IC, RIC, and SR vs non-PDM E1; dependency match did not recover paper numbers"
     }
+  },
+  "paper_aligned_rerun": {
+    "status": "fail",
+    "gate_verdict": "FAIL - paper-aligned rerun improves SR into tolerance but IC remains below +/-20% paper tolerance",
+    "protocol": {
+      "stage1_train": "2010-01-01..2020-12-31",
+      "stage1_monitor": "2021-01-01..2021-12-31",
+      "stage2_valid": "2021",
+      "stage2_test": "2022-2024",
+      "episodes": 20000,
+      "seeds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "n_factors_list": [
+        20,
+        50
+      ],
+      "qlib_path": "data/qlib_data/cn_data_rolling"
+    },
+    "summary_by_n_factors": {
+      "20": {
+        "n_seeds": 5,
+        "seeds": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "test_mean": {
+          "ic": 0.04836,
+          "ic_std": 0.14848,
+          "icir": 0.32668,
+          "ric": 0.06216,
+          "ric_std": 0.1604,
+          "ricir": 0.39024,
+          "ret": 0.05694,
+          "ret_std": 0.00272,
+          "retir": 0.08676,
+          "ret_sharpe": 1.3773,
+          "ret_mdd": 0.15654
+        },
+        "test_std": {
+          "ic": 0.009729,
+          "ic_std": 0.003897,
+          "icir": 0.070339,
+          "ric": 0.015843,
+          "ric_std": 0.005575,
+          "ricir": 0.109705,
+          "ret": 0.019001,
+          "ret_std": 8.4e-05,
+          "retir": 0.030615,
+          "ret_sharpe": 0.485598,
+          "ret_mdd": 0.016254
+        },
+        "best_test_ic": 0.0609,
+        "best_test_sharpe": 1.9264
+      },
+      "50": {
+        "n_seeds": 5,
+        "seeds": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "test_mean": {
+          "ic": 0.04872,
+          "ic_std": 0.15122,
+          "icir": 0.32324,
+          "ric": 0.0635,
+          "ric_std": 0.16252,
+          "ricir": 0.39262,
+          "ret": 0.05828,
+          "ret_std": 0.00274,
+          "retir": 0.08866,
+          "ret_sharpe": 1.40728,
+          "ret_mdd": 0.15572
+        },
+        "test_std": {
+          "ic": 0.010169,
+          "ic_std": 0.002833,
+          "icir": 0.072953,
+          "ric": 0.015583,
+          "ric_std": 0.004303,
+          "ricir": 0.103704,
+          "ret": 0.018748,
+          "ret_std": 0.000114,
+          "retir": 0.031287,
+          "ret_sharpe": 0.496584,
+          "ret_mdd": 0.016172
+        },
+        "best_test_ic": 0.061,
+        "best_test_sharpe": 1.9318
+      }
+    },
+    "result_file": "docs/alphasage_repro_paper_results.json"
+  },
+  "paper_aligned_rerun_round2": {
+    "status": "fail",
+    "gate_verdict": "FAIL (IC)",
+    "timestamp": "2026-07-12T00:36:08+08:00",
+    "protocol": {
+      "stage1_train": "2010-01-01..2020-12-31",
+      "stage1_monitor": "2021-01-01..2021-12-31",
+      "episodes": 10000,
+      "seeds": [2],
+      "n_factors_list": [20, 50],
+      "fixes": ["paper CSI300 10k episodes", "stage2 |IC|/|RIC| patch", "StockData probe"]
+    },
+    "best_test_ic": 0.052,
+    "best_test_sharpe": 1.6945,
+    "stage1_best_single_ic": 0.044,
+    "vs_round1_20k_best_ic": -0.009,
+    "note": "Paper-correct 10k budget on best seed regressed IC vs round1 20k (0.061)"
   }
 }

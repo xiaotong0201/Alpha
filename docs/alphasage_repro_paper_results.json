@@ -1,0 +1,165 @@
+{
+  "status": "fail",
+  "gate_verdict": "FAIL (IC)",
+  "paper_targets": {
+    "ic": 0.079,
+    "ret_sharpe": 1.71,
+    "ric": 0.094,
+    "icir": 0.496,
+    "ricir": 0.583
+  },
+  "tolerance": {
+    "pct": 0.2,
+    "ic_band": [0.0632, 0.0948],
+    "sr_band": [1.368, 2.052]
+  },
+  "protocol": {
+    "stage1_train": "2010-01-01..2020-12-31",
+    "stage1_monitor": "2021-01-01..2021-12-31",
+    "stage2_valid": "2021",
+    "stage2_test": "2022-2024",
+    "episodes": 10000,
+    "seeds": [2],
+    "n_factors_list": [20, 50],
+    "qlib_path": "data/qlib_data/cn_data_rolling",
+    "note": "round2: paper CSI300 10k episodes (Table 3) + stage2 |IC|/|RIC| patch; best seed from round1"
+  },
+  "rows": [
+    {
+      "seed": 2,
+      "n_factors": 20,
+      "episodes": 10000,
+      "validation": {
+        "ic": 0.0038,
+        "ic_std": 0.1072,
+        "icir": 0.0357,
+        "ric": 0.0115,
+        "ric_std": 0.1103,
+        "ricir": 0.1041,
+        "ret": 0.003,
+        "ret_std": 0.0016,
+        "retir": 0.0228,
+        "ret_sharpe": 0.3625,
+        "ret_mdd": 0.0775
+      },
+      "test": {
+        "ic": 0.052,
+        "ic_std": 0.1522,
+        "icir": 0.3418,
+        "ric": 0.0719,
+        "ric_std": 0.166,
+        "ricir": 0.4328,
+        "ret": 0.0689,
+        "ret_std": 0.0027,
+        "retir": 0.1067,
+        "ret_sharpe": 1.6945,
+        "ret_mdd": 0.1443
+      },
+      "log": "runs/e1_remote/e1_paper_stage2_seed2_10000_nf20.log"
+    },
+    {
+      "seed": 2,
+      "n_factors": 50,
+      "episodes": 10000,
+      "validation": {
+        "ic": 0.0048,
+        "ic_std": 0.1194,
+        "icir": 0.0398,
+        "ric": 0.0046,
+        "ric_std": 0.1229,
+        "ricir": 0.0375,
+        "ret": 0.0027,
+        "ret_std": 0.0017,
+        "retir": 0.0192,
+        "ret_sharpe": 0.3048,
+        "ret_mdd": 0.0691
+      },
+      "test": {
+        "ic": 0.0512,
+        "ic_std": 0.1528,
+        "icir": 0.3354,
+        "ric": 0.0713,
+        "ric_std": 0.1664,
+        "ricir": 0.4282,
+        "ret": 0.0674,
+        "ret_std": 0.0027,
+        "retir": 0.1048,
+        "ret_sharpe": 1.6639,
+        "ret_mdd": 0.1435
+      },
+      "log": "runs/e1_remote/e1_paper_stage2_seed2_10000_nf50.log"
+    }
+  ],
+  "summary_by_n_factors": {
+    "20": {
+      "n_seeds": 1,
+      "seeds": [2],
+      "test_mean": {
+        "ic": 0.052,
+        "ic_std": 0.1522,
+        "icir": 0.3418,
+        "ric": 0.0719,
+        "ric_std": 0.166,
+        "ricir": 0.4328,
+        "ret": 0.0689,
+        "ret_std": 0.0027,
+        "retir": 0.1067,
+        "ret_sharpe": 1.6945,
+        "ret_mdd": 0.1443
+      },
+      "test_std": {
+        "ic": 0.0,
+        "ic_std": 0.0,
+        "icir": 0.0,
+        "ric": 0.0,
+        "ric_std": 0.0,
+        "ricir": 0.0,
+        "ret": 0.0,
+        "ret_std": 0.0,
+        "retir": 0.0,
+        "ret_sharpe": 0.0,
+        "ret_mdd": 0.0
+      },
+      "best_test_ic": 0.052,
+      "best_test_sharpe": 1.6945
+    },
+    "50": {
+      "n_seeds": 1,
+      "seeds": [2],
+      "test_mean": {
+        "ic": 0.0512,
+        "ic_std": 0.1528,
+        "icir": 0.3354,
+        "ric": 0.0713,
+        "ric_std": 0.1664,
+        "ricir": 0.4282,
+        "ret": 0.0674,
+        "ret_std": 0.0027,
+        "retir": 0.1048,
+        "ret_sharpe": 1.6639,
+        "ret_mdd": 0.1435
+      },
+      "test_std": {
+        "ic": 0.0,
+        "ic_std": 0.0,
+        "icir": 0.0,
+        "ric": 0.0,
+        "ric_std": 0.0,
+        "ricir": 0.0,
+        "ret": 0.0,
+        "ret_std": 0.0,
+        "retir": 0.0,
+        "ret_sharpe": 0.0,
+        "ret_mdd": 0.0
+      },
+      "best_test_ic": 0.0512,
+      "best_test_sharpe": 1.6639
+    }
+  },
+  "round1_comparison": {
+    "best_test_ic_20k_5seed": 0.061,
+    "best_test_sr_20k_5seed": 1.9318,
+    "note": "Round2 paper-correct 10k seed2 regressed IC vs round1 20k best"
+  },
+  "timestamp": "2026-07-12T00:36:08+08:00"
+}

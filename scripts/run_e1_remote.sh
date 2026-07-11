@@ -21,10 +21,17 @@ if [[ ! -d "\${QLIB_PATH}" ]]; then
   exit 1
 fi
 
+patch_qlib_path() {
+  local script="\$1"
+  if grep -q '/your_path/data/qlib_data/cn_data_rolling' "\${script}"; then
+    sed -i.bak "s|/your_path/data/qlib_data/cn_data_rolling|\${QLIB_PATH}|g" "\${script}"
+  fi
+}
+
 TRAIN_GFN="\${ASAGE}/train_gfn.py"
-if grep -q '/your_path/data/qlib_data/cn_data_rolling' "\${TRAIN_GFN}"; then
-  sed -i.bak "s|/your_path/data/qlib_data/cn_data_rolling|\${QLIB_PATH}|g" "\${TRAIN_GFN}"
-fi
+STAGE2="\${ASAGE}/run_adaptive_combination.py"
+patch_qlib_path "\${TRAIN_GFN}"
+patch_qlib_path "\${STAGE2}"
 
 mkdir -p "\${REMOTE_BASE}/runs"
 LOG="\${REMOTE_BASE}/runs/e1_train_gfn.log"

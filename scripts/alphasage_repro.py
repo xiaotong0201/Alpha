@@ -6,6 +6,10 @@ metrics. Does NOT modify vendor/AlphaSAGE in place.
 
 Usage (from repo root):
     PYTHONPATH=. python scripts/alphasage_repro.py [--qlib-path PATH] [--out PATH]
+
+If ``--out`` already contains a terminal E1 record from a full vendor run, the
+script preserves it by default. Pass ``--overwrite-probe`` to replace it with a
+fresh local probe.
 """
 from __future__ import annotations
 
@@ -290,13 +294,18 @@ def run(qlib_path: str) -> ReproResult:
     except Exception as exc:
         blockers.append(f"Partial repro failed: {exc}")
 
-    # Gate verdict
+    # Gate verdict. Calendar / StockData readiness is necessary but not
+    # sufficient: E1 only passes after a full vendor Stage 1 + Stage 2 run
+    # reaches the paper IC/SR tolerance band.
     if blockers:
         gate = "BLOCKED - insufficient data / vendor loader incompatibility"
         status = "inconclusive"
     else:
-        gate = "PASS (unexpected - all blockers cleared)"
-        status = "pass"
+        gate = (
+            "PENDING - data and vendor loader smoke passed; full AlphaSAGE "
+            "Stage 1 + Stage 2 metrics are required for the E1 decision gate"
+        )
+        status = "pending"
 
     protocol = {
         "stage1_train": {
@@ -306,8 +315,14 @@ def run(qlib_path: str) -> ReproResult:
             "pool_capacity": 50,
             "n_episodes": 10000,
             "encoder_type": "gnn",
-            "train_data": "2010-01-01 .. 2016-12-31",
-            "monitor_test": "2018-01-01 .. 2020-12-31",
+            "paper_train_data": "2010-01-01 .. 2020-12-31",
+            "paper_validation": "2021-01-01 .. 2021-12-31",
+            "vendor_default_train_data": "2010-01-01 .. 2016-12-31",
+            "vendor_default_monitor": "2018-01-01 .. 2020-12-31",
+            "paper_aligned_rerun": (
+                "scripts/run_e1_paper_remote.sh patches the remote vendor copy "
+                "to paper_train_data/paper_validation"
+            ),
             "qlib_path": "cn_data_rolling (NOT cn_data v1)",
         },
         "stage2_eval": {
@@ -343,6 +358,26 @@ def run(qlib_path: str) -> ReproResult:
     )
 
 
+def _terminal_e1_record(data: Any) -> bool:
+    if not isinstance(data, dict):
+        return False
+    status = str(data.get("status", "")).lower()
+    if status not in {"pass", "fail"}:
+        return False
+    if "e1_metrics" in data or "pdm_run" in data:
+        return True
+    verdict = str(data.get("gate_verdict", "")).lower()
+    return "pass" in verdict or "fail" in verdict
+
+
+def _read_json(path: Path) -> Optional[Dict[str, Any]]:
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return None
+    return data if isinstance(data, dict) else None
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="AlphaSAGE E1 reproduction probe")
     parser.add_argument(
@@ -355,11 +390,25 @@ def main() -> None:
         default="docs/alphasage_repro_results.json",
         help="JSON results path (relative to repo root)",
     )
+    parser.add_argument(
+        "--overwrite-probe",
+        action="store_true",
+        help="overwrite an existing terminal E1 result with a fresh local probe",
+    )
     args = parser.parse_args()
 
     repo = Path(__file__).resolve().parents[1]
-    result = run(args.qlib_path)
     out_path = repo / args.out
+    existing = _read_json(out_path) if out_path.exists() else None
+    if existing is not None and _terminal_e1_record(existing) and not args.overwrite_probe:
+        print(json.dumps(existing, indent=2))
+        print(
+            f"\nPreserved terminal E1 record at {out_path}. "
+            "Use --overwrite-probe to replace it with a local probe."
+        )
+        return
+
+    result = run(args.qlib_path)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(asdict(result), indent=2))
     print(json.dumps(asdict(result), indent=2))

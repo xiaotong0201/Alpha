@@ -75,7 +75,7 @@ Features: open, high, low, close, volume, vwap. Horizons: {1, 5, 10, 20}. N=690 
 
 ## E1 gate (AlphaSAGE reproduction)
 
-**Verdict: FAIL** — do not treat paper numbers (IC 0.079 / SR 1.71) as a validated baseline.
+**Verdict: FAIL** - paper-aligned rerun completed; SR mean is within tolerance but IC remains below the paper tolerance band.
 
 Full report: `docs/alphasage_repro.md` · Machine-readable: `docs/alphasage_repro_results.json`
 
@@ -88,17 +88,17 @@ Full report: `docs/alphasage_repro.md` · Machine-readable: `docs/alphasage_repro
 | ICIR | 0.496 | — | 0.3280 | 0.1534 |
 | Ret Sharpe | 1.71 | 1.37–2.05 | **0.8466** FAIL | **0.2534** FAIL |
 
-Both runs completed on `evoalpha-gpu` with cn_data_rolling, README protocol args, 10k Stage-1 episodes (GNN), Stage-2 adaptive combination. PDM stack (Python 3.11, torch 2.4.0+cu121) **regressed** vs non-PDM on all headline metrics — dependency drift was not the primary cause.
+Paper-aligned rerun completed on `evoalpha-gpu`: Stage 1 train=2010-2020, monitor=2021, 20k episodes, seeds {0,1,2,3,4}; Stage 2 n_factors {20,50}. Best IC 0.0610 is still below the 0.0632 tolerance floor; SR mean 1.377/1.407 is inside tolerance.
 
-**Root cause (ranked):** (1) weak Stage-1 pool (best train IC ~0.038, plateau ep 499+); (2) possible cn_data_rolling universe/adj differences vs paper; (3) single-seed variance; (4) Stage-2 `n_factors` (20 vs eval.sh 50) — low impact.
+**Root cause (ranked):** (1) paper-source split mismatch was real and is now fixed in the rerun, but Stage-1 pools still underperform paper IC; (2) possible cn_data_rolling universe/adjustment differences vs paper; (3) vendor code/undisclosed protocol details; (4) seed variance; (5) Stage-2 n_factors has little effect.
 
-Validation 2021 IC negative both runs (?0.028 non-PDM, ?0.021 PDM).
+Paper-aligned summary: n_factors=20 mean IC 0.0484+/-0.0097, SR 1.377+/-0.486; n_factors=50 mean IC 0.0487+/-0.0102, SR 1.407+/-0.497.
 
 ### Recalibration options
 
 | Option | Action | When |
 |--------|--------|------|
-| **A — Multi-seed screen** | Seeds {0,1,2,3} × 2k ep ? pick best monitor IC ? full 10k | Still chasing paper numbers (~4–8 h GPU) |
+| **A - Paper-aligned rerun** | Patch remote Stage 1 to train=2010-2020 / monitor=2021; seeds {0,1,2,3,4}; 20k episodes; Stage 2 n_factors {20,50} | Best next attempt to reproduce paper numbers |
 | **B — Data audit** | Compare cn_data_rolling adj/universe vs paper; StockData panel sizes (237 test vs 542 qlib instruments) | Suspect data pipeline mismatch |
 | **C — Internal baseline** ? **recommended** | Use **non-PDM E1** (IC **0.0498**, SR **0.8466**) as AlphaSAGE-comparable cell; shell-vs-bare comparisons valid at matched budget | Unblock C1/D now; paper parity unverified |
 
@@ -126,7 +126,7 @@ Validation 2021 IC negative both runs (?0.028 non-PDM, ?0.021 PDM).
 | **SSH `evoalpha-gpu`** | Remote GPU host (RTX 3090); E1 Stage 1+2, future matrix cells |
 | Remote layout | `~/evoalpha/` — repo, `.venv`, `data/qlib_data/cn_data_rolling`, `vendor/AlphaSAGE`, `runs/` |
 | Sync | `scripts/sync_to_gpu.sh` (rsync repo + ~700 MB qlib data + vendor) |
-| E1 launcher | `scripts/run_e1_remote.sh` (patches QLIB_PATH, venv, train_gfn.py) |
+| E1 launchers | `scripts/run_e1_remote.sh` (quick seed0 launcher); `scripts/run_e1_paper_remote.sh` (paper-aligned rerun: 5 seeds, 20k episodes, Stage1 train=2010-2020) |
 | Local dev | macOS; `.venv` Python 3.11; pytest/torch (segfault in some sandbox envs) |
 | **Codex C3 backend** | Agent C3 LLM mutator: auto-detect `~/.codex/auth.json` + `config.toml`; HTTP or `codex exec` CLI; Anthropic fallback; offline stub for tests. No secrets in repo. |
 
@@ -147,7 +147,7 @@ E1 logs on GPU: `~/evoalpha/runs/e1_train_gfn.log`, `e1_stage2.log`, `e1_train_g
 3. **Agent D:** Implement `scripts/run_matrix.py`; create `exp` branch; smoke `--cell sil+engine --budget 30000 --data synthetic`.
 4. **CSI300 gate:** Rerun `experiments/crossover_dividend.py --data csi300` — decision-grade dividend verdict (synthetic ~21× already validates mechanics).
 5. **Matrix (phase-1 DoD):** `python scripts/run_matrix.py --cell gfn+shell --budget 50000` on CSI300 ? efficiency-curve CSV + figure.
-6. **Optional GPU (only if paper reproduction required):** Option A multi-seed screen; Stage-2 `--n_factors 50` ablation on existing pool.
+6. **E1 decision:** paper-aligned rerun still fails IC; recalibrate baseline or audit data/vendor protocol before using paper numbers.
 
 ---
 

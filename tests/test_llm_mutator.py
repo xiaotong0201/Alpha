@@ -221,7 +221,7 @@ def test_codex_cli_backend(monkeypatch, tmp_path):
         "    *) shift;;\n"
         "  esac\n"
         "done\n"
-        r'printf "%s\n" "csrank($close)" > "$OUT"' + "\n",
+        r'printf "%s\n" '"'"'csrank($close)'"'"' > "$OUT"' + "\n",
         encoding="utf-8",
     )
     fake_codex.chmod(0o755)
