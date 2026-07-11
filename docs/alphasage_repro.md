@@ -502,10 +502,27 @@ Per `CLAUDE.md` critical path: if AlphaSAGE does not reproduce within tolerance,
 | Option | Action | When to choose |
 |--------|--------|----------------|
 | **A — Multi-seed screen (P3)** | Stage 1 seeds `{0,1,2,3}` × 2k episodes; pick best monitor IC; full 10k on winner | Still want to chase paper numbers; accepts ~4–8 h GPU |
-| **B — Data audit** | Compare `cn_data_rolling` universe/adjustments vs paper; audit StockData panel sizes (237 test stocks vs 542 qlib instruments) | Suspect baostock build or `$vwap`/adj pipeline mismatch |
+| **B — Data audit** | Compare `cn_data_rolling` universe/adjustments vs paper; audit StockData panel sizes (237 test stocks vs 542 qlib instruments) | **DONE** — see [alphasage_data_audit.md](./alphasage_data_audit.md); 148-symbol repair applied; smoke IC unchanged |
 | **C — Proceed with internal baseline** | Run EvoAlpha matrix using **observed bare-GFN** (non-PDM E1: IC **0.0498**, SR **0.8466**) as the internal AlphaSAGE-comparable cell, **not** paper 0.079 / 1.71 | Unblock Agents C1/D now; shell-vs-bare comparisons remain valid at matched budget |
 
-**Recommendation:** Option **C** unblocks the matrix experiment while Option **B** runs in parallel on CPU (no new GPU jobs required for C). Option **A** is only worth GPU time if paper reproduction remains a hard requirement for publication claims.
+**Recommendation:** Option **C** unblocks the matrix experiment. Option **B** is **complete** — data repair applied, smoke did not recover paper IC; see [alphasage_data_audit.md](./alphasage_data_audit.md). Option **A** is only worth GPU time if paper reproduction remains a hard requirement for publication claims.
+
+---
+
+## Data repair smoke (2026-07-12)
+
+Option B follow-up: repaired 148 missing CSI300 symbols on `evoalpha-gpu` (`scripts/repair_cn_data_rolling.py`), then ran Stage-1 smoke (seed 2, 2000 ep, paper dates). Full audit: [alphasage_data_audit.md](./alphasage_data_audit.md).
+
+| Item | Pre-repair | Post-repair |
+|------|------------|-------------|
+| Qlib feature dirs | 542 | **690** |
+| StockData train N / active day | 515 / ~230 | **663 / ~298** |
+| StockData monitor N | 237 | **300** |
+| 2k smoke `best_single_ic` | — | **0.0286** |
+| 2k smoke max monitor `test_ic` | — | **0.0411** |
+| 10k ref `best_single_ic` (seed 2) | 0.0440 | — |
+
+Panel coverage fixed; mining IC did not materially improve. **No full 10k×5 rerun warranted** on data fix alone. Proceed with Option **C** internal baseline.
 
 Document whichever path is chosen in this file before Agent D produces comparison figures.
 
@@ -516,8 +533,10 @@ Document whichever path is chosen in this file before Agent D produces compariso
 | File | Purpose |
 |------|---------|
 | `docs/alphasage_repro.md` | This report |
+| `docs/alphasage_data_audit.md` | Option B: `cn_data_rolling` pipeline audit + repair (2026-07-12) |
 | `docs/alphasage_repro_results.json` | Machine-readable probe output |
 | `scripts/build_cn_data_rolling.py` | Baostock fetch wrapper (CSI300-only default; `--dump-only` resume) |
+| `scripts/repair_cn_data_rolling.py` | Gap repair for missing CSI300 symbols |
 | `vendor/AlphaSAGE/` | Unmodified vendor clone |
 
 Re-run probe:
@@ -533,5 +552,5 @@ PYTHONPATH=. python scripts/alphasage_repro.py
 
 - **Agent D (experiments):** Do **not** compare to AlphaSAGE **paper** numbers (0.079 / 1.71). Either wait for recalibration or use **non-PDM E1 bare-GFN** (IC 0.0498, SR 0.8466) as internal baseline for matrix cells.
 - **Agent C1 (GFlowNet):** May proceed on EvoAlpha CSI300 panels; AlphaSAGE paper parity **unverified** (E1 FAIL; PDM rerun regressed).
-- **Agent A (data):** **Done** on build; **next:** universe/adjustment audit (recalibration option B).
+- **Agent A (data):** **Done** on build; **audit complete** — [alphasage_data_audit.md](./alphasage_data_audit.md); repair applied on GPU.
 - **Agent E (guardrails):** PDM rerun complete — gate still FAIL. **Next decision:** user picks recalibration path A/B/C above; no further GPU jobs until chosen.
