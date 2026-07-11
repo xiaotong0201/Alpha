@@ -30,7 +30,6 @@ ROOT = Path(__file__).resolve().parents[1]
 _TEST_SPLIT_ALLOWLIST = {
     ROOT / "evoalpha" / "data" / "qlib_adapter.py",
     ROOT / "scripts" / "backtest.py",
-    ROOT / "scripts" / "backtest.py",
     ROOT / "scripts" / "alphasage_repro.py",  # one-shot published-metric repro
     ROOT / "tests" / "test_leakage.py",
 }
