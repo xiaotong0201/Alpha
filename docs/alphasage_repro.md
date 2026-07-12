@@ -1,7 +1,7 @@
 # AlphaSAGE Reproduction Report (E1 Gate)
 
 **Branch:** `guard`  
-**Date:** 2026-07-11 (updated after paper-aligned rerun)  
+**Date:** 2026-07-12 (final post-repair E1 verdict)  
 **Vendor:** `vendor/AlphaSAGE` (BerkinChen/AlphaSAGE)  
 **Automated probe:** `scripts/alphasage_repro.py` -> `docs/alphasage_repro_results.json`
 
@@ -11,10 +11,11 @@
 
 | Item | Result |
 |------|--------|
-| **Gate verdict** | **FAIL** — paper-aligned rerun improves SR into tolerance, but IC remains below ±20% paper tolerance |
-| **Paper IC (0.079)** | Paper-aligned 5-seed mean: **0.0484/0.0487** for n_factors 20/50; best seed: **0.0610** (tolerance 0.063–0.095) |
-| **Paper SR (1.71)** | Paper-aligned 5-seed mean: **1.377/1.407** for n_factors 20/50; both inside tolerance 1.37–2.05 |
-| **Root cause (E1)** | Paper-source split mismatch fixed, but Stage 1 alpha pools still do not reach paper IC |
+| **Gate verdict** | **FAIL (IC)** — post Option B data repair + paper-correct 10k × 5 seeds (2026-07-12) |
+| **Paper IC (0.079)** | Best test IC **0.0573** (seed 2, nf=20); 5-seed mean **0.0427/0.0442** (nf 20/50); tolerance 0.063–0.095 |
+| **Paper SR (1.71)** | Best test SR **1.44**; means **0.96/1.04** — below paper band on average after 10k protocol |
+| **Root cause (E1)** | Data + split + stage2 fixes applied; Stage 1 pools still below paper IC — gate closed |
+| **Recommendation** | **Option C → Agent D**: internal baseline (~0.057 IC), matrix at matched budget |
 
 E1 ran on `evoalpha-gpu` (2026-07-11). Initial seed-0 runs followed vendor defaults/README and failed. A later audit found a paper/source split mismatch: AlphaSAGE Section 4.1 defines the Chinese-market TRAIN split as 2010-01-01..2020-12-31, while vendor `train_gfn.py` hard-codes Stage 1 mining to 2010-01-01..2016-12-31 and uses 2018-01-01..2020-12-31 only as a monitor window. We reran a paper-aligned protocol: Stage 1 train=2010-2020, monitor=2021, 20k episodes, seeds `{0,1,2,3,4}`, Stage 2 `n_factors={20,50}`. This fixed the date mismatch and improved portfolio SR, but IC still missed the paper tolerance. See **Paper-aligned rerun results** below.
 
@@ -554,3 +555,10 @@ PYTHONPATH=. python scripts/alphasage_repro.py
 - **Agent C1 (GFlowNet):** May proceed on EvoAlpha CSI300 panels; AlphaSAGE paper parity **unverified** (E1 FAIL; PDM rerun regressed).
 - **Agent A (data):** **Done** on build; **audit complete** — [alphasage_data_audit.md](./alphasage_data_audit.md); repair applied on GPU.
 - **Agent E (guardrails):** PDM rerun complete — gate still FAIL. **Next decision:** user picks recalibration path A/B/C above; no further GPU jobs until chosen.
+
+
+---
+
+## Final post-repair verdict (2026-07-12)
+
+After repairing 148 missing CSI300 symbols in `cn_data_rolling`, we reran the paper-default protocol: 10k episodes, seeds `{0,1,2,3,4}`, Stage 2 `n_factors={20,50}`, with stage2 |IC|/|RIC| patch. Results: **10 rows** in `docs/alphasage_repro_paper_results.json`. **FAIL (IC)** — best test IC **0.0573** vs paper 0.079 (±20% band starts at 0.0632). Recommend **Option C**: treat observed bare-GFN as the internal AlphaSAGE-comparable cell and proceed with **Agent D** matrix experiments without paper-number parity claims.

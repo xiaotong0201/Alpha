@@ -1,13 +1,13 @@
-# EvoAlpha — Project Status
+# EvoAlpha ï¿½ Project Status
 
-**Date:** 2026-07-11  
+**Date:** 2026-07-12  
 **Authoritative orchestration snapshot.** Supersedes ad-hoc branch notes; update this file when gates, branches, or deliverables change.
 
 ---
 
 ## Goal
 
-EvoAlpha tests whether an **evolutionary shell** (population + shared replay buffer + policy injection + policy-as-mutation) improves **any** sequence generator for formulaic alpha mining. The experiment matrix is `{REINFORCE-SIL, QFR, GFlowNet, frozen-LLM-mutator} × {bare, +shell}` on CSI300 under a **hard shared evaluation budget** (`Evaluator.n_evals`). Phase 1 is complete for the synthetic skeleton (133 tests, planted-signal recovery, crossover-dividend ~21× on synthetic). Real-data phase is in progress: data and guardrails largely landed; learners and matrix runner are partially built across branches with most work **uncommitted**.
+EvoAlpha tests whether an **evolutionary shell** (population + shared replay buffer + policy injection + policy-as-mutation) improves **any** sequence generator for formulaic alpha mining. The experiment matrix is `{REINFORCE-SIL, QFR, GFlowNet, frozen-LLM-mutator} ï¿½ {bare, +shell}` on CSI300 under a **hard shared evaluation budget** (`Evaluator.n_evals`). Phase 1 is complete for the synthetic skeleton (133 tests, planted-signal recovery, crossover-dividend ~21ï¿½ on synthetic). Real-data phase is in progress: data and guardrails largely landed; learners and matrix runner are partially built across branches with most work **uncommitted**.
 
 ---
 
@@ -15,13 +15,13 @@ EvoAlpha tests whether an **evolutionary shell** (population + shared replay buf
 
 | Agent | Branch | Status | Key files | Tests |
 |-------|--------|--------|-----------|-------|
-| **A — Data** | `infra` | **DONE** (uncommitted) | `evoalpha/data/qlib_adapter.py`, `evoalpha/eval/torch_executor.py`, `configs/data_csi300.yaml`, `scripts/build_cn_data_rolling.py` | +12 (`test_qlib_adapter.py`) |
-| **B — Self-Imitation** | `gen-sil` | **PARTIAL** | On `gen-gfn` only: `evoalpha/learners/self_imitation.py`, `evoalpha/learners/common.py`; `experiments/run_sil_synthetic.py`, `runs/sil_vs_random.csv` (uncommitted, **module missing on `gen-llm`**) | +5 (`test_self_imitation.py`, uncommitted) |
-| **C1 — GFlowNet** | `gen-gfn` | **DONE** (committed, pushed) | `evoalpha/learners/gflownet.py`, `experiments/run_gfn_synthetic.py`, `runs/gfn_synthetic*.csv` | +6 (`test_gflownet.py` on branch) |
-| **C2 — QFR** | `gen-qfr` | **PARTIAL** (uncommitted) | `evoalpha/learners/qfr.py`, `experiments/run_qfr_synthetic.py` | +7 (`test_qfr.py`) |
-| **C3 — LLM mutator** | `gen-llm` ? current | **PARTIAL** (uncommitted) | `evoalpha/learners/llm_mutator.py`, `evoalpha/learners/llm_parse.py` | +35 (`test_llm_mutator.py`, incl. 15 parametrized) |
-| **D — Experiments** | `exp` (missing) | **PARTIAL** | Stubs: `scripts/aggregate.py`, `scripts/backtest.py`, `scripts/deflate.py`; skeleton `experiments/crossover_dividend.py`. **Missing:** `scripts/run_matrix.py` | 0 dedicated |
-| **E — Guardrails** | `guard` | **PARTIAL** — E1 **FAIL** | `docs/alphasage_repro.md`, `docs/alphasage_repro_results.json`, `scripts/alphasage_repro.py`, `scripts/run_e1_remote.sh` | +17 (`test_leakage.py` ×7, `test_budget.py` ×4, `test_e4_stats.py` ×6) |
+| **A ï¿½ Data** | `infra` | **DONE** (uncommitted) | `evoalpha/data/qlib_adapter.py`, `evoalpha/eval/torch_executor.py`, `configs/data_csi300.yaml`, `scripts/build_cn_data_rolling.py` | +12 (`test_qlib_adapter.py`) |
+| **B ï¿½ Self-Imitation** | `gen-sil` | **PARTIAL** | On `gen-gfn` only: `evoalpha/learners/self_imitation.py`, `evoalpha/learners/common.py`; `experiments/run_sil_synthetic.py`, `runs/sil_vs_random.csv` (uncommitted, **module missing on `gen-llm`**) | +5 (`test_self_imitation.py`, uncommitted) |
+| **C1 ï¿½ GFlowNet** | `gen-gfn` | **DONE** (committed, pushed) | `evoalpha/learners/gflownet.py`, `experiments/run_gfn_synthetic.py`, `runs/gfn_synthetic*.csv` | +6 (`test_gflownet.py` on branch) |
+| **C2 ï¿½ QFR** | `gen-qfr` | **PARTIAL** (uncommitted) | `evoalpha/learners/qfr.py`, `experiments/run_qfr_synthetic.py` | +7 (`test_qfr.py`) |
+| **C3 ï¿½ LLM mutator** | `gen-llm` ? current | **PARTIAL** (uncommitted) | `evoalpha/learners/llm_mutator.py`, `evoalpha/learners/llm_parse.py` | +35 (`test_llm_mutator.py`, incl. 15 parametrized) |
+| **D ï¿½ Experiments** | `exp` (missing) | **PARTIAL** | Stubs: `scripts/aggregate.py`, `scripts/backtest.py`, `scripts/deflate.py`; skeleton `experiments/crossover_dividend.py`. **Missing:** `scripts/run_matrix.py` | 0 dedicated |
+| **E ï¿½ Guardrails** | `guard` | **PARTIAL** ï¿½ E1 **FAIL** | `docs/alphasage_repro.md`, `docs/alphasage_repro_results.json`, `scripts/alphasage_repro.py`, `scripts/run_e1_remote.sh` | +17 (`test_leakage.py` ï¿½7, `test_budget.py` ï¿½4, `test_e4_stats.py` ï¿½6) |
 
 ### Test inventory
 
@@ -36,14 +36,14 @@ EvoAlpha tests whether an **evolutionary shell** (population + shared replay buf
 
 | Branch | Tip | Remote | Notes |
 |--------|-----|--------|-------|
-| `main` | `e03d95b` skeleton | — | Baseline |
-| `infra` | `e03d95b` | — | A work uncommitted |
-| `gen-sil` | `e03d95b` | — | B code lives on `gen-gfn`, not this branch |
+| `main` | `e03d95b` skeleton | ï¿½ | Baseline |
+| `infra` | `e03d95b` | ï¿½ | A work uncommitted |
+| `gen-sil` | `e03d95b` | ï¿½ | B code lives on `gen-gfn`, not this branch |
 | **`gen-gfn`** | **`b519305`** | **`origin/gen-gfn`** | **Only pushed branch**; SIL + GFN + common |
-| `gen-qfr` | `e03d95b` | — | C2 uncommitted |
-| **`gen-llm`** | `e03d95b` | — | **Current checkout**; C3 uncommitted |
-| `guard` | `e03d95b` | — | E docs/tests uncommitted |
-| `exp` | — | — | **Not created** |
+| `gen-qfr` | `e03d95b` | ï¿½ | C2 uncommitted |
+| **`gen-llm`** | `e03d95b` | ï¿½ | **Current checkout**; C3 uncommitted |
+| `guard` | `e03d95b` | ï¿½ | E docs/tests uncommitted |
+| `exp` | ï¿½ | ï¿½ | **Not created** |
 
 ---
 
@@ -54,7 +54,7 @@ EvoAlpha tests whether an **evolutionary shell** (population + shared replay buf
 | Source | Path | Calendar | Status |
 |--------|------|----------|--------|
 | **cn_data v1** (legacy) | `~/.qlib/qlib_data/cn_data` | ? 2020-09-25 | Superseded; vendor loader breaks on v1 |
-| **cn_data_rolling** | `data/qlib_data/cn_data_rolling` | 1990-12-19 ? **2026-07-10** | **Complete — 542/542 CSI300 stocks** (baostock) |
+| **cn_data_rolling** | `data/qlib_data/cn_data_rolling` | 1990-12-19 ? **2026-07-10** | **Complete ï¿½ 542/542 CSI300 stocks** (baostock) |
 | EvoAlpha cache | `data_cache/csi300/` | per horizon | Built on first adapter load |
 
 Build logs: `data/baostock_build.log`, `data/baostock_build_resume.log`. Builder: `scripts/build_cn_data_rolling.py`.
@@ -69,39 +69,32 @@ Aligned with AlphaSAGE `run_adaptive_combination --train_end_year 2020`:
 | Valid | 2021-01-04 .. 2021-12-31 | (243, 690, 6) | 2026-07-11 |
 | Test | 2022-01-04 .. 2024-12-31 | (726, 690, 6) | 2026-07-11 |
 
-Features: open, high, low, close, volume, vwap. Horizons: {1, 5, 10, 20}. N=690 is CSI300 union over window; ~460–523 active/day.
+Features: open, high, low, close, volume, vwap. Horizons: {1, 5, 10, 20}. N=690 is CSI300 union over window; ~460ï¿½523 active/day.
 
 ---
 
 ## E1 gate (AlphaSAGE reproduction)
 
-**Verdict: FAIL** - paper-aligned rerun completed; SR mean is within tolerance but IC remains below the paper tolerance band.
+**Verdict: FAIL (IC)** â€” final post-repair paper protocol (2026-07-12). After Option B data repair (148 missing CSI300 symbols), full paper-correct rerun: Stage 1 train=2010-2020, monitor=2021, **10k episodes** (Table 3 default), seeds {0,1,2,3,4}, Stage 2 `n_factors` {20,50}, stage2 |IC|/|RIC| patch. **Best test IC 0.0573** (seed 2, nf=20); tolerance floor 0.0632. SR best 1.44 (below paper band floor 1.37 on some seeds; mean SR ~0.96â€“1.04). Gate closed: paper 0.079 / 1.71 not reproduced.
 
-Full report: `docs/alphasage_repro.md` · Machine-readable: `docs/alphasage_repro_results.json`
+Full report: `docs/alphasage_repro.md` Â· Machine-readable: `docs/alphasage_repro_results.json`, `docs/alphasage_repro_paper_results.json` (10 rows)
 
-### Non-PDM vs PDM (test 2022–2024, seed 0)
+### Post-repair paper protocol (test 2022â€“2024, 5 seeds Ã— 2 n_factors)
 
-| Metric | Paper | Tolerance (±20%) | Non-PDM E1 | PDM rerun |
-|--------|-------|------------------|------------|-----------|
-| IC | 0.079 | 0.063–0.095 | **0.0498** FAIL | **0.0254** FAIL |
-| RIC | 0.094 | — | 0.0587 | 0.0331 |
-| ICIR | 0.496 | — | 0.3280 | 0.1534 |
-| Ret Sharpe | 1.71 | 1.37–2.05 | **0.8466** FAIL | **0.2534** FAIL |
+| Metric | Paper | Tolerance (Â±20%) | Post-repair best | Post-repair mean (nf=20) |
+|--------|-------|------------------|------------------|--------------------------|
+| IC | 0.079 | 0.063â€“0.095 | **0.0573** FAIL | 0.0427 Â± 0.0125 |
+| Ret Sharpe | 1.71 | 1.37â€“2.05 | **1.4408** (seed 0) | 0.960 Â± 0.501 |
 
-Paper-aligned rerun completed on `evoalpha-gpu`: Stage 1 train=2010-2020, monitor=2021, 20k episodes, seeds {0,1,2,3,4}; Stage 2 n_factors {20,50}. Best IC 0.0610 is still below the 0.0632 tolerance floor; SR mean 1.377/1.407 is inside tolerance.
-
-**Root cause (ranked):** (1) paper-source split mismatch was real and is now fixed in the rerun, but Stage-1 pools still underperform paper IC; (2) possible cn_data_rolling universe/adjustment differences vs paper; (3) vendor code/undisclosed protocol details; (4) seed variance; (5) Stage-2 n_factors has little effect.
-
-Paper-aligned summary: n_factors=20 mean IC 0.0484+/-0.0097, SR 1.377+/-0.486; n_factors=50 mean IC 0.0487+/-0.0102, SR 1.407+/-0.497.
+**Root cause (final):** Data blocker resolved (542/542); split mismatch and stage2 sign bug fixed; remaining gap is Stage-1 pool quality vs paper â€” not explained by missing symbols alone.
 
 ### Recalibration options
 
 | Option | Action | When |
 |--------|--------|------|
-| **A - Paper-aligned rerun** | Patch remote Stage 1 to train=2010-2020 / monitor=2021; seeds {0,1,2,3,4}; 20k episodes; Stage 2 n_factors {20,50} | Best next attempt to reproduce paper numbers |
-| **B — Data audit** | Compare cn_data_rolling adj/universe vs paper; StockData panel sizes (237 test vs 542 qlib instruments) | Suspect data pipeline mismatch |
-| **C — Internal baseline** ? **recommended** | Use **non-PDM E1** (IC **0.0498**, SR **0.8466**) as AlphaSAGE-comparable cell; shell-vs-bare comparisons valid at matched budget | Unblock C1/D now; paper parity unverified |
-
+| **A â€” Paper-aligned rerun** | DONE (20k + 10k rounds); IC still below band | Exhausted for phase-1 gate |
+| **B â€” Data audit** | DONE â€” repaired 148 symbols; E1 re-run did not close IC gap | Closed |
+| **C â€” Internal baseline** â€” **recommended â†’ Agent D** | Use **post-repair bare-GFN** (best IC **0.0573**, internal cell ~0.05â€“0.06) as AlphaSAGE-comparable baseline; matrix at matched budget; do **not** compare to paper 0.079 / 1.71 | Unblock matrix + crossover dividend on CSI300 |
 ---
 
 ## Git / remotes
@@ -124,7 +117,7 @@ Paper-aligned summary: n_factors=20 mean IC 0.0484+/-0.0097, SR 1.377+/-0.486; n
 | Resource | Role |
 |----------|------|
 | **SSH `evoalpha-gpu`** | Remote GPU host (RTX 3090); E1 Stage 1+2, future matrix cells |
-| Remote layout | `~/evoalpha/` — repo, `.venv`, `data/qlib_data/cn_data_rolling`, `vendor/AlphaSAGE`, `runs/` |
+| Remote layout | `~/evoalpha/` ï¿½ repo, `.venv`, `data/qlib_data/cn_data_rolling`, `vendor/AlphaSAGE`, `runs/` |
 | Sync | `scripts/sync_to_gpu.sh` (rsync repo + ~700 MB qlib data + vendor) |
 | E1 launchers | `scripts/run_e1_remote.sh` (quick seed0 launcher); `scripts/run_e1_paper_remote.sh` (paper-aligned rerun: 5 seeds, 20k episodes, Stage1 train=2010-2020) |
 | Local dev | macOS; `.venv` Python 3.11; pytest/torch (segfault in some sandbox envs) |
@@ -142,12 +135,12 @@ E1 logs on GPU: `~/evoalpha/runs/e1_train_gfn.log`, `e1_stage2.log`, `e1_train_g
                       ??? Option B data audit (parallel, CPU)
 ```
 
-1. **Decision:** Adopt **Option C** — document internal baseline (IC 0.0498 / SR 0.8466); do not compare matrix cells to paper 0.079 / 1.71.
+1. **Decision:** Adopt **Option C** â€” internal baseline (best post-repair IC **0.0573**); proceed **Agent D** matrix; do not compare cells to paper 0.079 / 1.71.
 2. **Integrate:** Merge `gen-gfn` ? working branch; restore `self_imitation.py` / `common.py`; commit A, B, C2, C3, E artifacts.
 3. **Agent D:** Implement `scripts/run_matrix.py`; create `exp` branch; smoke `--cell sil+engine --budget 30000 --data synthetic`.
-4. **CSI300 gate:** Rerun `experiments/crossover_dividend.py --data csi300` — decision-grade dividend verdict (synthetic ~21× already validates mechanics).
+4. **CSI300 gate:** Rerun `experiments/crossover_dividend.py --data csi300` ï¿½ decision-grade dividend verdict (synthetic ~21ï¿½ already validates mechanics).
 5. **Matrix (phase-1 DoD):** `python scripts/run_matrix.py --cell gfn+shell --budget 50000` on CSI300 ? efficiency-curve CSV + figure.
-6. **E1 decision:** paper-aligned rerun still fails IC; recalibrate baseline or audit data/vendor protocol before using paper numbers.
+6. **E1 decision:** CLOSED **FAIL (IC)** post-repair; Option C + Agent D is the path forward.
 
 ---
 
@@ -181,5 +174,5 @@ E1 logs on GPU: `~/evoalpha/runs/e1_train_gfn.log`, `e1_stage2.log`, `e1_train_g
 ## References
 
 - Orchestration guide: `CLAUDE.md` (repo root) / `evoalpha/CLAUDE.md`
-- Agent task cards: `docs/agents/A_infra.md` … `E_guardrails.md`
+- Agent task cards: `docs/agents/A_infra.md` ï¿½ `E_guardrails.md`
 - E1 detail: `docs/alphasage_repro.md`

@@ -1,0 +1,8 @@
+{
+  "verdict": "FAIL (IC)",
+  "best_ic": 0.0573,
+  "best_sr": 1.4408,
+  "n_rows": 10,
+  "timestamp": "2026-07-12T08:39:32+08:00",
+  "paper_results": "docs/alphasage_repro_paper_results.json"
+}
